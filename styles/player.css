@@ -1,0 +1,290 @@
+/* the player */
+
+.player-wrap {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16/9;
+  background: #000;
+  border-radius: var(--r-lg);
+  overflow: hidden;
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-pop);
+  user-select: none;
+}
+.player-wrap.fs {
+  border-radius: 0; border: 0;
+}
+
+video {
+  width: 100%; height: 100%;
+  display: block; background: #000;
+}
+
+/* Hide native subs — we render our own overlay for nicer styling */
+video::cue { color: transparent; background: transparent; }
+
+/* ---------- loading veil ---------- */
+.loading-veil {
+  position: absolute; inset: 0;
+  background: rgba(0,0,0,.55);
+  display: flex; align-items: center; justify-content: center;
+  pointer-events: none;
+  opacity: 0; transition: opacity 200ms ease;
+}
+.loading-veil.show { opacity: 1; }
+.spin {
+  width: 38px; height: 38px;
+  border: 2.5px solid rgba(255,255,255,.18);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: spin 800ms linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ---------- skip chip ---------- */
+.skip-chip {
+  position: absolute;
+  bottom: 96px; right: 22px;
+  background: rgba(20,20,20,.78);
+  color: #fff;
+  border: 1px solid rgba(255,255,255,.15);
+  padding: 10px 18px;
+  border-radius: 999px;
+  font-size: .9rem;
+  letter-spacing: .02em;
+  backdrop-filter: blur(8px);
+  z-index: 5;
+  cursor: pointer;
+  animation: pop 240ms cubic-bezier(.2,.8,.2,1);
+}
+.skip-chip:hover { background: var(--accent); color: var(--accent-ink); border-color: transparent; }
+@keyframes pop {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ---------- subs overlay ---------- */
+.subs-overlay {
+  position: absolute;
+  left: 0; right: 0; bottom: 92px;
+  text-align: center;
+  pointer-events: none;
+  z-index: 4;
+  padding: 0 18px;
+  transition: bottom 200ms ease;
+}
+.subs-overlay span {
+  display: inline-block;
+  padding: 4px 12px;
+  background: rgba(0,0,0,.62);
+  color: #fff;
+  font-size: clamp(15px, 2.2vw, 22px);
+  line-height: 1.35;
+  border-radius: 4px;
+  text-shadow: 0 1px 2px rgba(0,0,0,.6);
+  white-space: pre-wrap;
+}
+.player-wrap.controls-hidden .subs-overlay { bottom: 24px; }
+
+/* ---------- controls ---------- */
+.controls {
+  position: absolute; left: 0; right: 0; bottom: 0;
+  padding: 0 14px 10px;
+  background: linear-gradient(transparent, rgba(0,0,0,.78));
+  z-index: 6;
+  opacity: 1;
+  transition: opacity 240ms ease;
+  color: #fff;
+}
+.player-wrap.controls-hidden .controls { opacity: 0; pointer-events: none; }
+
+.bar-row { padding: 6px 4px 8px; }
+
+.seekbar {
+  position: relative;
+  height: 16px;
+  cursor: pointer;
+  display: flex; align-items: center;
+}
+.seekbar::before {
+  content: "";
+  position: absolute; left: 0; right: 0; top: 50%;
+  height: 3px; transform: translateY(-50%);
+  background: rgba(255,255,255,.22);
+  border-radius: 2px;
+  transition: height 120ms ease;
+}
+.seekbar:hover::before { height: 5px; }
+.buffered, .progress {
+  position: absolute; left: 0; top: 50%;
+  height: 3px; transform: translateY(-50%);
+  border-radius: 2px;
+  pointer-events: none;
+  transition: height 120ms ease;
+}
+.seekbar:hover .buffered, .seekbar:hover .progress { height: 5px; }
+.buffered { background: rgba(255,255,255,.32); width: 0; }
+.progress { background: var(--accent); width: 0; }
+.thumb {
+  position: absolute; top: 50%;
+  width: 12px; height: 12px;
+  background: var(--accent);
+  border-radius: 50%;
+  transform: translate(-50%, -50%) scale(0);
+  transition: transform 140ms ease;
+  pointer-events: none;
+  left: 0;
+}
+.seekbar:hover .thumb { transform: translate(-50%, -50%) scale(1); }
+
+.markers { position: absolute; inset: 0; pointer-events: none; }
+.markers .mk {
+  position: absolute; top: 50%;
+  width: 6px; height: 10px;
+  transform: translate(-50%, -50%);
+  background: var(--accent-2);
+  opacity: .7;
+  border-radius: 1px;
+}
+
+.btn-row {
+  display: flex; align-items: center; gap: 6px;
+  padding: 4px 0 2px;
+}
+.ic {
+  background: transparent; border: 0; color: #fff;
+  padding: 8px;
+  border-radius: 999px;
+  display: inline-flex; align-items: center; justify-content: center;
+  transition: background var(--t-fast), color var(--t-fast);
+}
+.ic:hover { background: rgba(255,255,255,.12); }
+.ic.small { font-size: .82rem; padding: 6px 10px; border-radius: var(--r-sm); }
+
+#play .i-pause { display: none; }
+.player-wrap.playing #play .i-play  { display: none; }
+.player-wrap.playing #play .i-pause { display: inline; }
+
+#mute .i-mute { display: none; }
+.player-wrap.muted #mute .i-vol  { display: none; }
+.player-wrap.muted #mute .i-mute { display: inline; }
+
+.vol { display: flex; align-items: center; gap: 4px; }
+.vol input[type=range] {
+  width: 0; opacity: 0; transition: width 200ms ease, opacity 200ms ease;
+  -webkit-appearance: none; background: transparent; height: 16px;
+}
+.vol:hover input[type=range], .vol input[type=range]:focus { width: 80px; opacity: 1; }
+.vol input[type=range]::-webkit-slider-runnable-track {
+  height: 3px; background: rgba(255,255,255,.3); border-radius: 2px;
+}
+.vol input[type=range]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 11px; height: 11px; border-radius: 50%;
+  background: #fff; margin-top: -4px;
+}
+.vol input[type=range]::-moz-range-track { height: 3px; background: rgba(255,255,255,.3); border-radius: 2px; }
+.vol input[type=range]::-moz-range-thumb { width: 11px; height: 11px; border: 0; border-radius: 50%; background: #fff; }
+
+.time { font-size: .82rem; font-variant-numeric: tabular-nums; color: rgba(255,255,255,.85); margin-left: 4px; }
+.spacer { flex: 1; }
+
+/* menus */
+.menu-wrap { position: relative; }
+.menu {
+  position: absolute; right: 0; bottom: calc(100% + 6px);
+  min-width: 110px;
+  background: rgba(20,20,22,.96);
+  border: 1px solid rgba(255,255,255,.1);
+  border-radius: var(--r-md);
+  padding: 4px;
+  box-shadow: var(--shadow-pop);
+  display: flex; flex-direction: column;
+  z-index: 10;
+  backdrop-filter: blur(10px);
+}
+/* The native [hidden] UA rule loses to .menu's specificity, so force-hide here */
+.menu[hidden] { display: none !important; }
+.menu.wide { min-width: 200px; max-height: 260px; overflow-y: auto; }
+.menu button {
+  background: transparent; border: 0; color: #eee;
+  padding: 7px 12px; text-align: left;
+  font-size: .85rem; border-radius: 6px;
+  cursor: pointer; transition: background var(--t-fast);
+}
+.menu button:hover { background: rgba(255,255,255,.08); }
+.menu button.active { background: var(--accent); color: var(--accent-ink); }
+.menu .menu-label {
+  font-size: .68rem; text-transform: uppercase; letter-spacing: .1em;
+  color: rgba(255,255,255,.45);
+  padding: 8px 12px 4px;
+}
+
+/* toast */
+.toast {
+  position: absolute; left: 50%; top: 22px;
+  transform: translateX(-50%);
+  background: rgba(20,20,22,.86);
+  color: #fff; font-size: .85rem;
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(255,255,255,.1);
+  z-index: 9;
+  animation: toastIn 200ms ease;
+}
+@keyframes toastIn { from { opacity: 0; transform: translate(-50%, -6px); } to { opacity: 1; transform: translate(-50%, 0); } }
+
+/* fullscreen tweaks */
+.player-wrap:fullscreen { width: 100vw; height: 100vh; aspect-ratio: auto; }
+.player-wrap:fullscreen video { object-fit: contain; }
+.player-wrap:fullscreen .subs-overlay { bottom: 110px; }
+
+/* ---------- mobile tweaks ---------- */
+@media (max-width: 640px) {
+  .player-wrap { border-radius: var(--r-md); }
+
+  video { object-fit: contain; }
+
+  .controls { padding: 0 6px 6px; }
+  .bar-row  { padding: 4px 2px 4px; }
+
+  .btn-row {
+    gap: 2px;
+    flex-wrap: nowrap;
+    overflow: hidden;
+  }
+
+  .ic { padding: 6px; }
+  .ic svg { width: 18px; height: 18px; }
+  .ic.small { padding: 4px 6px; font-size: .72rem; }
+
+  .time {
+    font-size: .7rem;
+    margin-left: 2px;
+    white-space: nowrap;
+  }
+
+  /* Hide volume slider entirely on mobile — keep mute button only */
+  .vol input[type=range] { display: none; }
+
+  /* Hide PiP on small screens — rarely usable on mobile */
+  #pip { display: none; }
+
+  .skip-chip {
+    bottom: 70px; right: 10px;
+    padding: 8px 14px;
+    font-size: .8rem;
+  }
+
+  .subs-overlay { bottom: 70px; padding: 0 10px; }
+  .player-wrap.controls-hidden .subs-overlay { bottom: 14px; }
+
+  .menu { min-width: 96px; }
+  .menu.wide { min-width: 160px; max-height: 200px; }
+  .menu button { font-size: .8rem; padding: 6px 10px; }
+}
+
+/* extra-small phones — drop seek-by-10 buttons to save room */
+@media (max-width: 380px) {
+  #back10, #fwd10 { display: none; }
+}

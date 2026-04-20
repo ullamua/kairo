@@ -1,0 +1,7 @@
+# long-cache the vendored player library
+/scripts/vendor/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: no-referrer

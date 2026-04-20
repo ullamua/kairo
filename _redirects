@@ -1,0 +1,5 @@
+# Cloudflare Pages / Netlify clean URLs
+/browse  /pages/browse.html  200
+/search  /pages/search.html  200
+/details /pages/details.html 200
+/watch   /pages/watch.html   200
